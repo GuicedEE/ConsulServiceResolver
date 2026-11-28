@@ -1,7 +1,7 @@
 # GuicedEE Consul Service Resolver
 
 [![Build](https://github.com/GuicedEE/GuicedConsulServiceResolver/actions/workflows/build.yml/badge.svg)](https://github.com/GuicedEE/GuicedConsulServiceResolver/actions/workflows/build.yml)
-[![Maven Central](https://img.shields.io/maven-central/v/com.guicedee/consul-service-resolver)](https://github.com/GuicedEE/GuicedConsulServiceResolver)
+[![Maven Central](https://img.shields.io/maven-central/v/guiced.net/consul-service-resolver)](https://github.com/GuicedEE/GuicedConsulServiceResolver)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue)](https://www.apache.org/licenses/LICENSE-2.0)
 
 ![Java 25+](https://img.shields.io/badge/Java-25%2B-green)
@@ -16,7 +16,7 @@ Built on [Vert.x 5](https://vertx.io/) · [Vert.x Consul Client](https://vertx.i
 
 ```xml
 <dependency>
-  <groupId>com.guicedee</groupId>
+  <groupId>guiced.net</groupId>
   <artifactId>consul-service-resolver</artifactId>
 </dependency>
 ```
@@ -25,7 +25,7 @@ Built on [Vert.x 5](https://vertx.io/) · [Vert.x Consul Client](https://vertx.i
 <summary>Gradle (Kotlin DSL)</summary>
 
 ```kotlin
-implementation("com.guicedee:consul-service-resolver:2.4.1")
+implementation("guiced.net:consul-service-resolver:2.6.0")
 ```
 </details>
 
