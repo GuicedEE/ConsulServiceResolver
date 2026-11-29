@@ -8,7 +8,6 @@ import io.vertx.core.spi.endpoint.EndpointBuilder;
 import io.vertx.core.spi.endpoint.EndpointResolver;
 import io.vertx.ext.consul.ConsulClient;
 import io.vertx.ext.consul.ServiceEntry;
-import io.vertx.ext.consul.ServiceEntryList;
 import io.vertx.serviceresolver.ServiceAddress;
 import lombok.extern.log4j.Log4j2;
 
@@ -17,15 +16,13 @@ import lombok.extern.log4j.Log4j2;
  * instances and builds endpoint lists for client-side load balancing.
  */
 @Log4j2
-public class ConsulEndpointResolver<B> implements EndpointResolver<ServiceAddress, SocketAddress, ServiceEntryList, B>
+public class ConsulEndpointResolver<B> implements EndpointResolver<ServiceAddress, SocketAddress, B, B>
 {
-    private final Vertx vertx;
     private final ConsulClient client;
     private final boolean passingOnly;
 
     public ConsulEndpointResolver(Vertx vertx, ConsulClient client, boolean passingOnly)
     {
-        this.vertx = vertx;
         this.client = client;
         this.passingOnly = passingOnly;
     }
@@ -47,47 +44,47 @@ public class ConsulEndpointResolver<B> implements EndpointResolver<ServiceAddres
     }
 
     @Override
-    public Future<ServiceEntryList> resolve(ServiceAddress address, EndpointBuilder<B, SocketAddress> builder)
+    public Future<B> resolve(ServiceAddress address, EndpointBuilder<B, SocketAddress> builder)
     {
         String serviceName = address.name();
         log.debug("🔍 Resolving service '{}' from Consul (passingOnly={})", serviceName, passingOnly);
 
         return client.healthServiceNodes(serviceName, passingOnly)
                 .map(entries -> {
-                    if (entries.getList() != null)
+                    if (entries.getList() == null || entries.getList().isEmpty())
                     {
-                        for (ServiceEntry entry : entries.getList())
-                        {
-                            String addr = entry.getService().getAddress();
-                            if (addr == null || addr.isEmpty())
-                            {
-                                addr = entry.getNode().getAddress();
-                            }
-                            int port = entry.getService().getPort();
-                            SocketAddress socketAddress = SocketAddress.inetSocketAddress(port, addr);
-                            builder.addServer(socketAddress);
-                        }
-                        log.debug("✅ Resolved {} instance(s) for service '{}'", entries.getList().size(), serviceName);
+                        throw new IllegalStateException("No Consul instances available for " + serviceName);
                     }
-                    return entries;
+                    var endpointBuilder = builder;
+                    for (ServiceEntry entry : entries.getList())
+                    {
+                        String addr = entry.getService().getAddress();
+                        if (addr == null || addr.isEmpty())
+                        {
+                            addr = entry.getNode().getAddress();
+                        }
+                        endpointBuilder = endpointBuilder.addServer(
+                                SocketAddress.inetSocketAddress(entry.getService().getPort(), addr));
+                    }
+                    log.debug("✅ Resolved {} instance(s) for service '{}'", entries.getList().size(), serviceName);
+                    return endpointBuilder.build();
                 });
     }
 
     @Override
-    public B endpoint(ServiceEntryList state)
+    public B endpoint(B state)
     {
-        // The builder.build() is called by the framework after resolve completes
-        return null;
+        return state;
     }
 
     @Override
-    public boolean isValid(ServiceEntryList state)
+    public boolean isValid(B state)
     {
-        return state != null && state.getList() != null && !state.getList().isEmpty();
+        return state != null;
     }
 
     @Override
-    public void dispose(ServiceEntryList state)
+    public void dispose(B state)
     {
         // No cleanup needed for state
     }

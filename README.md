@@ -1,4 +1,4 @@
-# GuicedEE Consul Service Resolver
+# Guiced Consul Service Resolver
 
 [![Build](https://github.com/GuicedEE/GuicedConsulServiceResolver/actions/workflows/build.yml/badge.svg)](https://github.com/GuicedEE/GuicedConsulServiceResolver/actions/workflows/build.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/guiced.net/consul-service-resolver)](https://github.com/GuicedEE/GuicedConsulServiceResolver)
@@ -8,9 +8,9 @@
 ![Guice 7](https://img.shields.io/badge/Guice-7%2B-green)
 ![Vert.X 5](https://img.shields.io/badge/Vert.x-5%2B-green)
 
-Bridges **Consul health/catalog lookups** into the GuicedEE service-discovery module via the `IServiceResolverProvider` SPI. Provides a Consul-backed `AddressResolver` for Vert.x HTTP clients with automatic healthy-instance load balancing.
+Bridges **Consul health/catalog lookups** into the Guiced service-discovery module via the `IServiceResolverProvider` SPI. Provides a Consul-backed `AddressResolver` for Vert.x HTTP clients with automatic healthy-instance load balancing.
 
-Built on [Vert.x 5](https://vertx.io/) · [Vert.x Consul Client](https://vertx.io/docs/vertx-consul-client/java/) · [GuicedEE Consul](../consul) · [GuicedEE Service Discovery](../service-discovery) · JPMS module `com.guicedee.consul.resolver` · Java 25+
+Built on [Vert.x 5](https://vertx.io/) · [Vert.x Consul Client](https://vertx.io/docs/vertx-consul-client/java/) · [Guiced Consul](../consul) · [Guiced Service Discovery](../service-discovery) · JPMS module `com.guicedee.consul.resolver` · Java 25+
 
 ## 📦 Installation
 

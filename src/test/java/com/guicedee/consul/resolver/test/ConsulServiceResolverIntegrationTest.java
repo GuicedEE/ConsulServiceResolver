@@ -4,6 +4,8 @@ import com.guicedee.client.IGuiceContext;
 import com.guicedee.consul.resolver.ConsulAddressResolver;
 import com.guicedee.vertx.spi.VertXPreStartup;
 import io.vertx.core.Vertx;
+import io.vertx.core.http.HttpMethod;
+import io.vertx.core.http.RequestOptions;
 import io.vertx.ext.consul.*;
 import io.vertx.serviceresolver.ServiceAddress;
 import org.junit.jupiter.api.*;
@@ -52,7 +54,7 @@ class ConsulServiceResolverIntegrationTest
         Integer mappedPort = consulContainer.getMappedPort(8500);
         String mappedHost = consulContainer.getHost();
 
-        // Bootstrap GuicedEE to get Vert.x
+        // Bootstrap Guiced to get Vert.x
         IGuiceContext.registerModule("com.guicedee.consul.resolver.test");
         IGuiceContext.instance().inject();
         vertx = VertXPreStartup.getVertx();
@@ -118,6 +120,32 @@ class ConsulServiceResolverIntegrationTest
         ServiceEntryList entries = future.get(5, TimeUnit.SECONDS);
         assertEquals(3, entries.getList().size(), "Should resolve 3 healthy instances");
         System.out.println("✅ Resolver found " + entries.getList().size() + " healthy endpoints");
+    }
+
+    @Test
+    @DisplayName("A Vert.x HTTP client reaches a service through the Consul resolver")
+    void testHttpClientUsesResolvedEndpoint() throws Exception
+    {
+        var server = vertx.createHttpServer().requestHandler(request -> request.response().end("resolved"));
+        var httpClient = vertx.httpClientBuilder().withAddressResolver(new ConsulAddressResolver(client, true)).build();
+        try
+        {
+            server.listen(0, "127.0.0.1").toCompletionStage().toCompletableFuture().get(5, TimeUnit.SECONDS);
+            client.registerService(new ServiceOptions().setName("http-example").setId("http-example")
+                            .setAddress("127.0.0.1").setPort(server.actualPort()))
+                    .toCompletionStage().toCompletableFuture().get(5, TimeUnit.SECONDS);
+            var request = new RequestOptions().setMethod(HttpMethod.GET).setURI("/")
+                    .setServer(ServiceAddress.of("http-example")).setTimeout(5000);
+            var body = httpClient.request(request).compose(outbound -> outbound.send())
+                    .compose(response -> response.body())
+                    .toCompletionStage().toCompletableFuture().get(5, TimeUnit.SECONDS);
+            assertEquals("resolved", body.toString());
+        }
+        finally
+        {
+            httpClient.close();
+            server.close();
+        }
     }
 
     @Test
