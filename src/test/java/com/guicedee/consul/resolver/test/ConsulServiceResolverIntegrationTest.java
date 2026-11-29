@@ -31,15 +31,13 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Tag("integration")
-class ConsulServiceResolverIntegrationTest
-{
+class ConsulServiceResolverIntegrationTest {
     private static GenericContainer<?> consulContainer;
     private ConsulClient client;
     private Vertx vertx;
 
     @BeforeAll
-    void startConsul()
-    {
+    void startConsul() {
         assumeTrue(isDockerAvailable(), "Docker is not available — skipping integration test");
 
         consulContainer = new GenericContainer<>(DockerImageName.parse("hashicorp/consul:1.20"))
@@ -59,15 +57,13 @@ class ConsulServiceResolverIntegrationTest
         IGuiceContext.instance().inject();
         vertx = VertXPreStartup.getVertx();
 
-        ConsulClientOptions options = new ConsulClientOptions()
-                .setHost(mappedHost)
-                .setPort(mappedPort);
+        ConsulClientOptions options =
+                new ConsulClientOptions().setHost(mappedHost).setPort(mappedPort);
         client = ConsulClient.create(vertx, options);
     }
 
     @AfterAll
-    void stopConsul()
-    {
+    void stopConsul() {
         if (client != null) client.close();
         if (consulContainer != null) consulContainer.stop();
     }
@@ -75,10 +71,8 @@ class ConsulServiceResolverIntegrationTest
     @Test
     @Order(1)
     @DisplayName("Register multiple service instances in Consul")
-    void testRegisterInstances() throws Exception
-    {
-        for (int i = 1; i <= 3; i++)
-        {
+    void testRegisterInstances() throws Exception {
+        for (int i = 1; i <= 3; i++) {
             ServiceOptions opts = new ServiceOptions()
                     .setName("api-service")
                     .setId("api-service-" + i)
@@ -87,9 +81,7 @@ class ConsulServiceResolverIntegrationTest
                     .setCheckOptions(new CheckOptions().setTtl("60s"));
 
             CompletableFuture<Void> f = new CompletableFuture<>();
-            client.registerService(opts)
-                    .onSuccess(v -> f.complete(null))
-                    .onFailure(f::completeExceptionally);
+            client.registerService(opts).onSuccess(v -> f.complete(null)).onFailure(f::completeExceptionally);
             f.get(5, TimeUnit.SECONDS);
 
             // Mark as passing
@@ -105,8 +97,7 @@ class ConsulServiceResolverIntegrationTest
     @Test
     @Order(2)
     @DisplayName("ConsulAddressResolver resolves healthy instances")
-    void testResolverFindsHealthyInstances() throws Exception
-    {
+    void testResolverFindsHealthyInstances() throws Exception {
         ConsulAddressResolver resolver = new ConsulAddressResolver(client, true);
         assertNotNull(resolver);
         assertNotNull(resolver.endpointResolver(vertx));
@@ -124,25 +115,39 @@ class ConsulServiceResolverIntegrationTest
 
     @Test
     @DisplayName("A Vert.x HTTP client reaches a service through the Consul resolver")
-    void testHttpClientUsesResolvedEndpoint() throws Exception
-    {
-        var server = vertx.createHttpServer().requestHandler(request -> request.response().end("resolved"));
-        var httpClient = vertx.httpClientBuilder().withAddressResolver(new ConsulAddressResolver(client, true)).build();
-        try
-        {
-            server.listen(0, "127.0.0.1").toCompletionStage().toCompletableFuture().get(5, TimeUnit.SECONDS);
-            client.registerService(new ServiceOptions().setName("http-example").setId("http-example")
-                            .setAddress("127.0.0.1").setPort(server.actualPort()))
-                    .toCompletionStage().toCompletableFuture().get(5, TimeUnit.SECONDS);
-            var request = new RequestOptions().setMethod(HttpMethod.GET).setURI("/")
-                    .setServer(ServiceAddress.of("http-example")).setTimeout(5000);
-            var body = httpClient.request(request).compose(outbound -> outbound.send())
+    void testHttpClientUsesResolvedEndpoint() throws Exception {
+        var server = vertx.createHttpServer()
+                .requestHandler(request -> request.response().end("resolved"));
+        var httpClient = vertx.httpClientBuilder()
+                .withAddressResolver(new ConsulAddressResolver(client, true))
+                .build();
+        try {
+            server.listen(0, "127.0.0.1")
+                    .toCompletionStage()
+                    .toCompletableFuture()
+                    .get(5, TimeUnit.SECONDS);
+            client.registerService(new ServiceOptions()
+                            .setName("http-example")
+                            .setId("http-example")
+                            .setAddress("127.0.0.1")
+                            .setPort(server.actualPort()))
+                    .toCompletionStage()
+                    .toCompletableFuture()
+                    .get(5, TimeUnit.SECONDS);
+            var request = new RequestOptions()
+                    .setMethod(HttpMethod.GET)
+                    .setURI("/")
+                    .setServer(ServiceAddress.of("http-example"))
+                    .setTimeout(5000);
+            var body = httpClient
+                    .request(request)
+                    .compose(outbound -> outbound.send())
                     .compose(response -> response.body())
-                    .toCompletionStage().toCompletableFuture().get(5, TimeUnit.SECONDS);
+                    .toCompletionStage()
+                    .toCompletableFuture()
+                    .get(5, TimeUnit.SECONDS);
             assertEquals("resolved", body.toString());
-        }
-        finally
-        {
+        } finally {
             httpClient.close();
             server.close();
         }
@@ -151,8 +156,7 @@ class ConsulServiceResolverIntegrationTest
     @Test
     @Order(3)
     @DisplayName("Resolver excludes unhealthy instances when passingOnly=true")
-    void testResolverExcludesUnhealthy() throws Exception
-    {
+    void testResolverExcludesUnhealthy() throws Exception {
         // Fail one instance
         CompletableFuture<Void> failF = new CompletableFuture<>();
         client.failCheck("service:api-service-2")
@@ -179,8 +183,7 @@ class ConsulServiceResolverIntegrationTest
     @Test
     @Order(4)
     @DisplayName("Resolver includes all instances when passingOnly=false")
-    void testResolverIncludesAllWhenNotPassing() throws Exception
-    {
+    void testResolverIncludesAllWhenNotPassing() throws Exception {
         CompletableFuture<ServiceEntryList> future = new CompletableFuture<>();
         client.healthServiceNodes("api-service", false)
                 .onSuccess(future::complete)
@@ -194,8 +197,7 @@ class ConsulServiceResolverIntegrationTest
     @Test
     @Order(5)
     @DisplayName("Resolver handles non-existent service gracefully")
-    void testResolverNonExistentService() throws Exception
-    {
+    void testResolverNonExistentService() throws Exception {
         CompletableFuture<ServiceEntryList> future = new CompletableFuture<>();
         client.healthServiceNodes("does-not-exist", true)
                 .onSuccess(future::complete)
@@ -209,8 +211,7 @@ class ConsulServiceResolverIntegrationTest
     @Test
     @Order(6)
     @DisplayName("Service address falls back to node address when empty")
-    void testAddressFallbackToNode() throws Exception
-    {
+    void testAddressFallbackToNode() throws Exception {
         // Register a service without explicit address
         ServiceOptions opts = new ServiceOptions()
                 .setName("no-addr-service")
@@ -219,9 +220,7 @@ class ConsulServiceResolverIntegrationTest
                 .setCheckOptions(new CheckOptions().setTtl("60s"));
 
         CompletableFuture<Void> regF = new CompletableFuture<>();
-        client.registerService(opts)
-                .onSuccess(v -> regF.complete(null))
-                .onFailure(regF::completeExceptionally);
+        client.registerService(opts).onSuccess(v -> regF.complete(null)).onFailure(regF::completeExceptionally);
         regF.get(5, TimeUnit.SECONDS);
 
         // Pass check
@@ -247,7 +246,8 @@ class ConsulServiceResolverIntegrationTest
         String resolvedAddr = (addr == null || addr.isEmpty()) ? nodeAddr : addr;
         assertNotNull(resolvedAddr);
         assertFalse(resolvedAddr.isEmpty(), "Should resolve to node address when service address is empty");
-        System.out.println("✅ Address fallback: service='" + addr + "', node='" + nodeAddr + "', resolved='" + resolvedAddr + "'");
+        System.out.println(
+                "✅ Address fallback: service='" + addr + "', node='" + nodeAddr + "', resolved='" + resolvedAddr + "'");
 
         // Cleanup
         CompletableFuture<Void> deregF = new CompletableFuture<>();
@@ -257,19 +257,14 @@ class ConsulServiceResolverIntegrationTest
         deregF.get(5, TimeUnit.SECONDS);
     }
 
-    private static boolean isDockerAvailable()
-    {
-        try
-        {
+    private static boolean isDockerAvailable() {
+        try {
             ProcessBuilder pb = new ProcessBuilder("docker", "info");
             pb.redirectErrorStream(true);
             Process p = pb.start();
             return p.waitFor(10, TimeUnit.SECONDS) && p.exitValue() == 0;
-        }
-        catch (Exception e)
-        {
+        } catch (Exception e) {
             return false;
         }
     }
 }
-

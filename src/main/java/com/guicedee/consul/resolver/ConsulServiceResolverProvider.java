@@ -19,17 +19,14 @@ import lombok.extern.log4j.Log4j2;
  * healthy service instances.
  */
 @Log4j2
-public class ConsulServiceResolverProvider implements IServiceResolverProvider<ConsulServiceResolverProvider>
-{
+public class ConsulServiceResolverProvider implements IServiceResolverProvider<ConsulServiceResolverProvider> {
     @Override
-    public String type()
-    {
+    public String type() {
         return "consul";
     }
 
     @Override
-    public AddressResolver<ServiceAddress> create(String name, ServiceResolverOptions options)
-    {
+    public AddressResolver<ServiceAddress> create(String name, ServiceResolverOptions options) {
         log.info("🚀 Creating Consul address resolver '{}'", name);
 
         String host = options.consulHost();
@@ -39,15 +36,12 @@ public class ConsulServiceResolverProvider implements IServiceResolverProvider<C
         boolean passingOnly = options.consulPassingOnly();
 
         // If consul options are empty, try to find a matching named ConsulOptions
-        if (host.equals("localhost") && token.isEmpty())
-        {
+        if (host.equals("localhost") && token.isEmpty()) {
             ConsulOptions namedOpts = ConsulPreStartup.getNamedConsulOptions().get(name);
-            if (namedOpts == null)
-            {
+            if (namedOpts == null) {
                 namedOpts = ConsulPreStartup.getNamedConsulOptions().get("default");
             }
-            if (namedOpts != null)
-            {
+            if (namedOpts != null) {
                 host = namedOpts.host();
                 port = namedOpts.port();
                 token = namedOpts.token();
@@ -55,9 +49,8 @@ public class ConsulServiceResolverProvider implements IServiceResolverProvider<C
             }
         }
 
-        ConsulClientOptions clientOptions = new ConsulClientOptions()
-                .setHost(host)
-                .setPort(port);
+        ConsulClientOptions clientOptions =
+                new ConsulClientOptions().setHost(host).setPort(port);
         if (!token.isEmpty()) clientOptions.setAclToken(token);
         if (!datacenter.isEmpty()) clientOptions.setDc(datacenter);
 
@@ -69,9 +62,7 @@ public class ConsulServiceResolverProvider implements IServiceResolverProvider<C
     }
 
     @Override
-    public Integer sortOrder()
-    {
+    public Integer sortOrder() {
         return 0;
     }
 }
-

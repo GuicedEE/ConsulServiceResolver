@@ -7,7 +7,5 @@ open module com.guicedee.consul.resolver.test {
     requires io.vertx.consul.client;
     requires io.vertx.serviceresolver;
     requires org.testcontainers;
-
     requires org.junit.jupiter;
 }
-

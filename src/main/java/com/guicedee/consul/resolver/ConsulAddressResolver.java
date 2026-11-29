@@ -16,20 +16,17 @@ import lombok.extern.log4j.Log4j2;
  * Integrates with Vert.x HTTP/Web clients via {@code HttpClientBuilder.withAddressResolver(resolver)}.
  */
 @Log4j2
-public class ConsulAddressResolver implements AddressResolver<ServiceAddress>
-{
+public class ConsulAddressResolver implements AddressResolver<ServiceAddress> {
     private final ConsulClient consulClient;
     private final boolean passingOnly;
 
-    public ConsulAddressResolver(ConsulClient consulClient, boolean passingOnly)
-    {
+    public ConsulAddressResolver(ConsulClient consulClient, boolean passingOnly) {
         this.consulClient = consulClient;
         this.passingOnly = passingOnly;
     }
 
     @Override
-    public EndpointResolver<ServiceAddress, ?, ?, ?> endpointResolver(Vertx vertx)
-    {
+    public EndpointResolver<ServiceAddress, ?, ?, ?> endpointResolver(Vertx vertx) {
         return new ConsulEndpointResolver<>(vertx, consulClient, passingOnly);
     }
 }
