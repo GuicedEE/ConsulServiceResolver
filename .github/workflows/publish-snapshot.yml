@@ -1,0 +1,19 @@
+name: Publish Guiced Consul Service Resolver snapshot
+
+on:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: write
+  packages: write
+  checks: write
+  pull-requests: write
+
+jobs:
+  publish:
+    uses: GuicedEE/Workflows/.github/workflows/projects.yml@master
+    with:
+      name: Guiced Consul Service Resolver
+      snapshotOnly: true
+    secrets: inherit
