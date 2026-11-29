@@ -25,7 +25,7 @@ Built on [Vert.x 5](https://vertx.io/) · [Vert.x Consul Client](https://vertx.i
 <summary>Gradle (Kotlin DSL)</summary>
 
 ```kotlin
-implementation("guiced.net:consul-service-resolver:2.6.0")
+implementation("guiced.net:consul-service-resolver:2.7.0-SNAPSHOT")
 ```
 </details>
 
