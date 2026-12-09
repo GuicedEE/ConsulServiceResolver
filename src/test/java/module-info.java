@@ -8,4 +8,7 @@ open module com.guicedee.consul.resolver.test {
     requires io.vertx.serviceresolver;
     requires org.testcontainers;
     requires org.junit.jupiter;
+
+    provides com.guicedee.client.services.IGuiceDiscovery with
+            com.guicedee.consul.resolver.test.ConsulResolverResetTest.Fixture;
 }
