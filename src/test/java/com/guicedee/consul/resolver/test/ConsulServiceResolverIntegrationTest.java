@@ -45,6 +45,7 @@ class ConsulServiceResolverIntegrationTest {
                 .withCommand("agent", "-dev", "-client=0.0.0.0")
                 .waitingFor(Wait.forHttp("/v1/status/leader")
                         .forStatusCode(200)
+                        .forResponsePredicate(leader -> leader.length() > 2) // an empty "" means no leader elected yet
                         .withStartupTimeout(Duration.ofSeconds(30)));
 
         consulContainer.start();
