@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import com.guicedee.consul.resolver.ConsulServiceResolverProvider;
 import com.guicedee.vertx.servicediscovery.IServiceResolverProvider;
 

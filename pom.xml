@@ -16,6 +16,14 @@
     <name>Guiced Consul Service Resolver</name>
     <description>Consul health/catalog-based AddressResolver for Vert.x service discovery</description>
 
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
     <scm>
         <url>https://github.com/GuicedEE/ConsulServiceResolver</url>
         <connection>scm:git:https://github.com/GuicedEE/ConsulServiceResolver.git</connection>

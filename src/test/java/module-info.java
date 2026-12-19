@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 open module com.guicedee.consul.resolver.test {
     requires transitive com.guicedee.consul.resolver;
     requires com.guicedee.consul;
